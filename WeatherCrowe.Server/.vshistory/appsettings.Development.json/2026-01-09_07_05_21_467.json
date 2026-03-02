@@ -1,0 +1,22 @@
+{
+  "ConnectionStrings": {
+    "WeatherDatabase": "Server=192.168.3.2;Database=Weather.crowe.co.nz;ser Id=sa;Password=$sasql01sa$;TrustServerCertificate=true",
+    "RabbitMQConnectionString": "amqp://ccrowe:$zulu$1234@192.168.3.2:5672"
+  },
+  "Aspire": {
+    "RabbitMQ": {
+      "Client": {
+        "ConnectionString": "amqp://ccrowe:$zulu$1234@192.168.3.2:5672",
+        "DisableHealthChecks": true,
+        "DisableTracing": true,
+        "MaxConnectRetryCount": 2
+      }
+    }
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}

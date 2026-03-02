@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/Projects/" />
+  <Folder Name="/Projects/Back End/">
+    <Project Path="WeatherCrowe.Server/WeatherCrowe.Backend.csproj" />
+  </Folder>
+  <Folder Name="/Projects/Front End/">
+    <Project Path="WeatherCrowe.FrontEnd/WeatherCrowe.FrontEnd.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/Projects/Shared Libraries/">
+    <Project Path="WeatherCrowe.Configuration/WeatherCrowe.Configuration.csproj" />
+    <Project Path="WeatherCrowe.ServiceDefaults/WeatherCrowe.ServiceDefaults.csproj" />
+  </Folder>
+  <Project Path="WeatherCrowe.AppHost/WeatherCrowe.AppHost.csproj" />
+</Solution>

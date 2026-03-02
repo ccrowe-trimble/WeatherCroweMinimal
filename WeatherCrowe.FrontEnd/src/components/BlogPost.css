@@ -1,0 +1,128 @@
+.blog-post {
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.blog-post-loading,
+.blog-post-error,
+.blog-post-not-found {
+  text-align: center;
+  padding: 3rem;
+  color: #666;
+}
+
+.blog-post-error button,
+.blog-post-not-found button,
+.blog-post-footer button {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.blog-post-header {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.blog-post-header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.blog-post-header time {
+  display: block;
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.edit-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #0066cc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  background: #0052a3;
+}
+
+.blog-post-content {
+  font-size: 1rem;
+}
+
+.blog-post-content h1,
+.blog-post-content h2,
+.blog-post-content h3,
+.blog-post-content h4 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.blog-post-content p {
+  margin-bottom: 1rem;
+}
+
+.blog-post-content a {
+  color: #0066cc;
+  text-decoration: underline;
+}
+
+.blog-post-content a:hover {
+  color: #004499;
+}
+
+.blog-post-content code {
+  background: #f4f4f4;
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-size: 0.9em;
+}
+
+.blog-post-content pre {
+  background: #f4f4f4;
+  padding: 1rem;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.blog-post-content blockquote {
+  border-left: 3px solid #ddd;
+  margin: 0;
+  padding-left: 1rem;
+  color: #666;
+}
+
+.blog-post-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.blog-post-content ul,
+.blog-post-content ol {
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+}
+
+.blog-post-footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+  text-align: center;
+}

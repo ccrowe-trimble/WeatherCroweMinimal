@@ -1,0 +1,60 @@
+﻿namespace WeatherCrowe.Server;
+
+using System.Data;
+
+public class RabbitMqWorker : BackgroundService
+{
+    private readonly ILogger<RabbitMqWorker> _logger;
+    private readonly IRabbitMQSubscriber _subscriber;
+    private readonly IConfiguration _configuration;
+    private DateTime _lastDateTime = DateTime.Now.AddMinutes(-1);
+
+    public RabbitMqWorker(
+        ILogger<RabbitMqWorker> logger,
+        IRabbitMQSubscriber subscriber,
+        IConfiguration configuration
+    )
+    {
+        _logger = logger;
+        _subscriber = subscriber;
+        _configuration = configuration;
+
+        string fileVersion;
+        try
+        {
+            var assemblyLocation = typeof(RabbitMqWorker).Assembly.Location;
+            fileVersion =
+                System.Diagnostics.FileVersionInfo.GetVersionInfo(assemblyLocation).FileVersion
+                ?? "unknown";
+        }
+        catch
+        {
+            fileVersion = "unknown";
+        }
+
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Rabbit MQ Subscriber Worker initialized. FileVersion={FileVersion}",
+                fileVersion
+            );
+        }
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await Task.CompletedTask;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Exception while stopping the cloud sensor");
+        }
+
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Stopping Cloud Sensor III data acquisition");
+        }
+    }
+}

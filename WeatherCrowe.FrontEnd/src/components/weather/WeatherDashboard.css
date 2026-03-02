@@ -1,0 +1,37 @@
+.weather-dashboard {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+/* Base state (fades to black when .changed is removed) */
+.weather-metric {
+    background-color: #222;
+    /* using off-black instead of pure black for better UI, tweak as needed */
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    min-width: 150px;
+    text-align: center;
+    transition: background-color 1s ease-in-out;
+}
+
+/* Changed state (fades to blue when .changed is added) */
+.weather-metric.changed {
+    background-color: #0056b3;
+    /* distinct blue */
+    transition: background-color 0.5s ease-in-out;
+}
+
+.weather-metric h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #ccc;
+}
+
+.weather-metric p {
+    margin: 0.5rem 0 0;
+    font-size: 1.5rem;
+    font-weight: bold;
+}

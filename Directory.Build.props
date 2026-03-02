@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup>
+    <ProjectReference Update="WeatherCrowe.Shared\WeatherCrowe.Shared.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+</Project>

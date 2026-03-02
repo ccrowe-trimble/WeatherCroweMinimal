@@ -1,0 +1,178 @@
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>Live Weather (SSE) <span id="sse-count"></span></div>
+                <small id="sse-status" class="text-muted">disconnected</small>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>Second</div>
+                                <small id="sse-count-second" class="text-muted">0</small>
+                            </div>
+                            <div id="sse-col-second" style="font-family:monospace; white-space:pre-wrap; background:#f8f9fa; padding:8px; border-radius:4px; max-height:40vh; overflow:auto;"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>Minute</div>
+                                <small id="sse-count-minute" class="text-muted">0</small>
+                            </div>
+                            <div id="sse-col-minute" style="font-family:monospace; white-space:pre-wrap; background:#f8f9fa; padding:8px; border-radius:4px; max-height:40vh; overflow:auto;"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>Other</div>
+                                <small id="sse-count-other" class="text-muted">0</small>
+                            </div>
+                            <div id="sse-col-other" style="font-family:monospace; white-space:pre-wrap; background:#f8f9fa; padding:8px; border-radius:4px; max-height:40vh; overflow:auto;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            // Track the number of messages received and a map of counts grouped by event type.
+            var totalMessages = 0;
+            var counts = {};
+
+            const statusEl = document.getElementById('sse-status');
+            const output = document.getElementById('sse-output');
+            const count = document.getElementById('sse-count');
+            const url = '/api/sse/weather';
+
+            function setStatus(text, cls) {
+                if (!statusEl) return;
+                statusEl.textContent = text;
+                statusEl.className = cls ? cls + ' text-muted' : 'text-muted';
+            }
+
+            function updateCountsDisplay() {
+                if (!count) return;
+                const parts = Object.keys(counts).sort().map(k => `${k}: ${counts[k]}`);
+                const countsStr = parts.length > 0 ? parts.join(' | ') : 'no events yet';
+                count.textContent = `- Received ${new Date().toLocaleString()} ${totalMessages} events - ${countsStr}`;
+            }
+
+            function addMessageToColumn(colEl, text, limit) {
+                if (!colEl) return;
+                const entry = document.createElement('pre');
+                entry.style.margin = '0 0 8px 0';
+                entry.style.padding = '8px';
+                entry.style.background = 'white';
+                entry.style.border = '1px solid #e9ecef';
+                entry.style.borderRadius = '4px';
+                entry.textContent = text;
+
+                // prepend
+                if (colEl.firstChild) colEl.insertBefore(entry, colEl.firstChild);
+                else colEl.appendChild(entry);
+
+                // cap entries
+                while (colEl.children.length > limit) colEl.removeChild(colEl.lastChild);
+            }
+
+            try {
+                const es = new EventSource(url);
+                setStatus('connecting');
+
+                es.onopen = function () {
+                    setStatus('connected', 'text-success');
+                };
+
+                // General handler for default 'message' events
+                es.onmessage = function (ev) {
+                    handleEvent(ev);
+                };
+
+                // Also handle errors
+                es.onerror = function (err) {
+                    setStatus('disconnected', 'text-danger');
+                    console.warn('SSE error', err);
+                };
+
+                // Generic event handler used for any registered event listeners
+                function handleEvent(ev) {
+                    let data = ev.data || '';
+                    let derivedType = ev.type || 'message';
+
+                    try {
+                        // Attempt to parse JSON and extract a payload type if present. The server
+                        // commonly wraps messages in an object containing a Type or PayloadType
+                        // property (for example SSEDataPayload.Type). If present use that as the
+                        // event grouping key; otherwise fall back to the Event object's type.
+                        const obj = JSON.parse(data);
+                        // Look for common property names that might indicate payload type
+                        const payloadType = obj?.Type ?? obj?.type ?? obj?.PayloadType ?? obj?.payloadType ?? (obj?.payload && (obj.payload.Type ?? obj.payload.type));
+                        if (payloadType) {
+                            derivedType = String(payloadType);
+                        }
+                        // Pretty-print JSON for display
+                        data = JSON.stringify(obj, null, 2);
+                    } catch (e) {
+                        // not JSON, leave as-is
+                    }
+
+                    // Update counters grouped by derivedType
+                    counts[derivedType] = (counts[derivedType] || 0) + 1;
+                    totalMessages++;
+                    updateCountsDisplay();
+
+                    // Route into three columns based on derivedType mapping rules
+                    const colSecond = document.getElementById('sse-col-second');
+                    const colMinute = document.getElementById('sse-col-minute');
+                    const colOther = document.getElementById('sse-col-other');
+                    const cSecondCount = document.getElementById('sse-count-second');
+                    const cMinuteCount = document.getElementById('sse-count-minute');
+                    const cOtherCount = document.getElementById('sse-count-other');
+
+                    const text = `type=${derivedType}\n${data}`;
+
+                    // If event type is 'weather/second' or contains 'Second' use first column
+                    if (derivedType === 'weather/second' || /Second/i.test(derivedType) || derivedType === 'Second') {
+                        addMessageToColumn(colSecond, text, 1);
+                        if (cSecondCount) cSecondCount.textContent = (parseInt(cSecondCount.textContent) || 0) + 1;
+                    } else if (derivedType === 'weather/minute' || /Minute/i.test(derivedType) || derivedType === 'Minute') {
+                        addMessageToColumn(colMinute, text, 1);
+                        if (cMinuteCount) cMinuteCount.textContent = (parseInt(cMinuteCount.textContent) || 0) + 1;
+                    } else {
+                        addMessageToColumn(colOther, text, 1);
+                        if (cOtherCount) cOtherCount.textContent = (parseInt(cOtherCount.textContent) || 0) + 1;
+                    }
+                }
+
+                // If the server emits custom-named events (other than 'message') we cannot know
+                // their names ahead of time. If you expect specific custom event names you can
+                // register listeners like: es.addEventListener('Minute', handleEvent);
+                // For convenience register likely event names so those custom events are captured
+                ['weather/minute', 'weather/second', 'Minute', 'Second'].forEach(name => {
+                    try { es.addEventListener(name, handleEvent); } catch (ex) { }
+                });
+
+            } catch (ex) {
+                setStatus('unsupported', 'text-warning');
+                console.error('SSE not supported by this browser', ex);
+            }
+        })();
+    </script>
+}
